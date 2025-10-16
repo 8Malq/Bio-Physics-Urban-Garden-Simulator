@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Urban Rooftop Garden Simulator</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 300px 1fr 300px;
+            gap: 20px;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .sidebar {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            height: fit-content;
+        }
+
+        .sidebar h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .garden-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            gap: 2px;
+            background: #8B4513;
+            padding: 10px;
+            border-radius: 10px;
+            min-height: 400px;
+            position: relative;
+        }
+
+        .garden-cell {
+            background: #D2B48C;
+            border: 1px solid #A0522D;
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .garden-cell:hover {
+            background: #DEB887;
+            transform: scale(1.05);
+        }
+
+        .garden-cell.planted {
+            background: #228B22;
+        }
+
+        .plant {
+            font-size: 1.5rem;
+            animation: grow 2s ease-in-out;
+        }
+
+        @keyframes grow {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        .plant-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .plant-option {
+            background: #e8f5e8;
+            border: 2px solid #4CAF50;
+            border-radius: 8px;
+            padding: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .plant-option:hover {
+            background: #4CAF50;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .plant-option.selected {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .controls {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .control-group {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .control-group h4 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .slider {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+        }
+
+        .value-display {
+            min-width: 40px;
+            text-align: right;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stats {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #27ae60;
+        }
+
+        .action-buttons {
+            display: grid;
+            gap: 10px;
+        }
+
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-1px);
+        }
+
+        .btn.danger {
+            background: #e74c3c;
+        }
+
+        .btn.danger:hover {
+            background: #c0392b;
+        }
+
+        .btn.success {
+            background: #27ae60;
+        }
+
+        .btn.success:hover {
+            background: #229954;
+        }
+
+        .weather-display {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .weather-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .notifications {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .notification {
+            background: #2ecc71;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .notification.warning {
+            background: #f39c12;
+        }
+
+        .notification.error {
+            background: #e74c3c;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #27ae60;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 1200px) {
+            .game-area {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto auto;
+            }
+            
+            .sidebar {
+                order: 2;
+            }
+            
+            .garden-grid {
+                order: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🏢 Urban Rooftop Garden Simulator</h1>
+            <p>Design and manage your sustainable rooftop ecosystem</p>
+        </header>
+
+        <div class="game-area">
+            <!-- Left Sidebar - Plant Selection & Controls -->
+            <div class="sidebar">
+                <h3>🌱 Plant Selection</h3>
+                <div class="plant-selector">
+                    <div class="plant-option selected" data-plant="tomato">
+                        🍅 Tomato<br><small>pH: 6.0-6.8</small>
+                    </div>
+                    <div class="plant-option" data-plant="lettuce">
+                        🥬 Lettuce<br><small>pH: 6.0-7.0</small>
+                    </div>
+                    <div class="plant-option" data-plant="herbs">
+                        🌿 Herbs<br><small>pH: 6.5-7.5</small>
+                    </div>
+                    <div class="plant-option" data-plant="flowers">
+                        🌸 Flowers<br><small>pH: 6.0-7.0</small>
+                    </div>
+                </div>
+
+                <h3>⚙️ Environmental Controls</h3>
+                <div class="controls">
+                    <div class="control-group">
+                        <h4>💧 Irrigation System</h4>
+                        <div class="slider-container">
+                            <span>Water Flow:</span>
+                            <input type="range" class="slider" id="waterFlow" min="0" max="100" value="50">
+                            <span class="value-display" id="waterValue">50%</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <h4>🧪 Soil Chemistry</h4>
+                        <div class="slider-container">
+                            <span>pH Level:</span>
+                            <input type="range" class="slider" id="phLevel" min="40" max="80" value="65">
+                            <span class="value-display" id="phValue">6.5</span>
+                        </div>
+                        <div class="slider-container">
+                            <span>Nutrients:</span>
+                            <input type="range" class="slider" id="nutrients" min="0" max="100" value="70">
+                            <span class="value-display" id="nutrientValue">70%</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <h4>☀️ Light Management</h4>
+                        <div class="slider-container">
+                            <span>Shade Cover:</span>
+                            <input type="range" class="slider" id="shadeLevel" min="0" max="100" value="20">
+                            <span class="value-display" id="shadeValue">20%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn success" onclick="addFertilizer()">🌱 Add Fertilizer</button>
+                    <button class="btn" onclick="addBees()">🐝 Release Pollinators</button>
+                    <button class="btn" onclick="pestControl()">🦗 Pest Control</button>
+                    <button class="btn danger" onclick="clearGarden()">🗑️ Clear Garden</button>
+                </div>
+            </div>
+
+            <!-- Center - Garden Grid -->
+            <div class="garden-container">
+                <div class="weather-display">
+                    <div class="weather-icon" id="weatherIcon">☀️</div>
+                    <div id="weatherText">Sunny Day - Perfect for Growth!</div>
+                    <div>Temperature: <span id="temperature">24°C</span></div>
+                </div>
+                <div class="garden-grid" id="gardenGrid"></div>
+            </div>
+
+            <!-- Right Sidebar - Stats & Information -->
+            <div class="sidebar">
+                <h3>📊 Garden Statistics</h3>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span>Plants Growing:</span>
+                        <span class="stat-value" id="plantCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Garden Health:</span>
+                        <span class="stat-value" id="gardenHealth">100%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Water Usage:</span>
+                        <span class="stat-value" id="waterUsage">0L/day</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Structural Load:</span>
+                        <span class="stat-value" id="structuralLoad">0kg/m²</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Pollinator Activity:</span>
+                        <span class="stat-value" id="pollinatorActivity">Low</span>
+                    </div>
+                </div>
+
+                <h3>🔬 Soil Analysis</h3>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span>Nitrogen (N):</span>
+                        <span class="stat-value" id="nitrogen">Medium</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="nitrogenBar" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <span>Phosphorus (P):</span>
+                        <span class="stat-value" id="phosphorus">High</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="phosphorusBar" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <span>Potassium (K):</span>
+                        <span class="stat-value" id="potassium">Medium</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="potassiumBar" style="width: 70%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>🌡️ Environmental Factors</h3>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span>Light Intensity:</span>
+                        <span class="stat-value" id="lightIntensity">High</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Humidity:</span>
+                        <span class="stat-value" id="humidity">65%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Wind Speed:</span>
+                        <span class="stat-value" id="windSpeed">12 km/h</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Pest Pressure:</span>
+                        <span class="stat-value" id="pestPressure">Low</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notifications" id="notifications"></div>
+
+    <script>
+        // Game state
+        let gameState = {
+            selectedPlant: 'tomato',
+            plants: {},
+            waterFlow: 50,
+            phLevel: 6.5,
+            nutrients: 70,
+            shadeLevel: 20,
+            weather: 'sunny',
+            temperature: 24,
+            pollinators: false,
+            pestControlActive: false,
+            soilNutrients: { N: 60, P: 80, K: 70 }
+        };
+
+        // Plant data
+        const plantData = {
+            tomato: { emoji: '🍅', name: 'Tomato', optimalPH: [6.0, 6.8], waterNeeds: 70, lightNeeds: 80, weight: 15 },
+            lettuce: { emoji: '🥬', name: 'Lettuce', optimalPH: [6.0, 7.0], waterNeeds: 60, lightNeeds: 50, weight: 8 },
+            herbs: { emoji: '🌿', name: 'Herbs', optimalPH: [6.5, 7.5], waterNeeds: 50, lightNeeds: 60, weight: 5 },
+            flowers: { emoji: '🌸', name: 'Flowers', optimalPH: [6.0, 7.0], waterNeeds: 55, lightNeeds: 70, weight: 10 }
+        };
+
+        // Weather patterns
+        const weatherPatterns = [
+            { icon: '☀️', text: 'Sunny Day - Perfect for Growth!', temp: 24, lightBonus: 20 },
+            { icon: '⛅', text: 'Partly Cloudy - Good Growing Conditions', temp: 22, lightBonus: 0 },
+            { icon: '🌧️', text: 'Rainy Day - Natural Watering!', temp: 18, waterBonus: 30 },
+            { icon: '🌤️', text: 'Bright and Clear - Excellent Light', temp: 26, lightBonus: 30 }
+        ];
+
+        // Initialize game
+        function initGame() {
+            createGardenGrid();
+            setupEventListeners();
+            updateDisplay();
+            startWeatherCycle();
+            startGrowthSimulation();
+        }
+
+        // Create garden grid
+        function createGardenGrid() {
+            const grid = document.getElementById('gardenGrid');
+            grid.innerHTML = '';
+            
+            for (let i = 0; i < 48; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'garden-cell';
+                cell.dataset.index = i;
+                cell.addEventListener('click', () => plantSeed(i));
+                grid.appendChild(cell);
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Plant selection
+            document.querySelectorAll('.plant-option').forEach(option => {
+                option.addEventListener('click', (e) => {
+                    document.querySelectorAll('.plant-option').forEach(opt => opt.classList.remove('selected'));
+                    option.classList.add('selected');
+                    gameState.selectedPlant = option.dataset.plant;
+                });
+            });
+
+            // Sliders
+            document.getElementById('waterFlow').addEventListener('input', (e) => {
+                gameState.waterFlow = parseInt(e.target.value);
+                document.getElementById('waterValue').textContent = e.target.value + '%';
+                updateDisplay();
+            });
+
+            document.getElementById('phLevel').addEventListener('input', (e) => {
+                gameState.phLevel = parseInt(e.target.value) / 10;
+                document.getElementById('phValue').textContent = gameState.phLevel.toFixed(1);
+                updateDisplay();
+            });
+
+            document.getElementById('nutrients').addEventListener('input', (e) => {
+                gameState.nutrients = parseInt(e.target.value);
+                document.getElementById('nutrientValue').textContent = e.target.value + '%';
+                updateDisplay();
+            });
+
+            document.getElementById('shadeLevel').addEventListener('input', (e) => {
+                gameState.shadeLevel = parseInt(e.target.value);
+                document.getElementById('shadeValue').textContent = e.target.value + '%';
+                updateDisplay();
+            });
+        }
+
+        // Plant a seed
+        function plantSeed(index) {
+            if (gameState.plants[index]) {
+                showNotification('Cell already occupied!', 'warning');
+                return;
+            }
+
+            const plantType = gameState.selectedPlant;
+            const plant = {
+                type: plantType,
+                growth: 0,
+                health: 100,
+                age: 0,
+                lastWatered: Date.now()
+            };
+
+            gameState.plants[index] = plant;
+            
+            const cell = document.querySelector(`[data-index="${index}"]`);
+            cell.classList.add('planted');
+            cell.innerHTML = `<div class="plant">${plantData[plantType].emoji}</div>`;
+            
+            showNotification(`${plantData[plantType].name} planted successfully!`, 'success');
+            updateDisplay();
+        }
+
+        // Add fertilizer
+        function addFertilizer() {
+            gameState.soilNutrients.N = Math.min(100, gameState.soilNutrients.N + 20);
+            gameState.soilNutrients.P = Math.min(100, gameState.soilNutrients.P + 15);
+            gameState.soilNutrients.K = Math.min(100, gameState.soilNutrients.K + 25);
+            
+            showNotification('Fertilizer added! Soil nutrients boosted.', 'success');
+            updateDisplay();
+        }
+
+        // Add bees for pollination
+        function addBees() {
+            gameState.pollinators = true;
+            showNotification('Pollinators released! Plant reproduction improved.', 'success');
+            
+            // Add visual bee effect
+            setTimeout(() => {
+                gameState.pollinators = false;
+                updateDisplay();
+            }, 10000);
+            
+            updateDisplay();
+        }
+
+        // Pest control
+        function pestControl() {
+            gameState.pestControlActive = true;
+            showNotification('Pest control applied! Plants protected for 30 seconds.', 'success');
+            
+            setTimeout(() => {
+                gameState.pestControlActive = false;
+                updateDisplay();
+            }, 30000);
+            
+            updateDisplay();
+        }
+
+        // Clear garden
+        function clearGarden() {
+            gameState.plants = {};
+            document.querySelectorAll('.garden-cell').forEach(cell => {
+                cell.classList.remove('planted');
+                cell.innerHTML = '';
+            });
+            showNotification('Garden cleared!', 'warning');
+            updateDisplay();
+        }
+
+        // Update display
+        function updateDisplay() {
+            const plantCount = Object.keys(gameState.plants).length;
+            const totalWeight = plantCount * 12; // Average weight per plant
+            const waterUsage = (gameState.waterFlow * plantCount * 0.5).toFixed(1);
+            
+            document.getElementById('plantCount').textContent = plantCount;
+            document.getElementById('waterUsage').textContent = waterUsage + 'L/day';
+            document.getElementById('structuralLoad').textContent = totalWeight + 'kg/m²';
+            
+            // Calculate garden health
+            let totalHealth = 0;
+            let healthyPlants = 0;
+            
+            Object.values(gameState.plants).forEach(plant => {
+                const plantInfo = plantData[plant.type];
+                let health = 100;
+                
+                // pH factor
+                const phOptimal = (plantInfo.optimalPH[0] + plantInfo.optimalPH[1]) / 2;
+                const phDiff = Math.abs(gameState.phLevel - phOptimal);
+                if (phDiff > 0.5) health -= phDiff * 20;
+                
+                // Water factor
+                const waterDiff = Math.abs(gameState.waterFlow - plantInfo.waterNeeds);
+                if (waterDiff > 20) health -= waterDiff * 0.5;
+                
+                // Light factor
+                const lightLevel = 100 - gameState.shadeLevel;
+                const lightDiff = Math.abs(lightLevel - plantInfo.lightNeeds);
+                if (lightDiff > 20) health -= lightDiff * 0.3;
+                
+                totalHealth += Math.max(0, health);
+                healthyPlants++;
+            });
+            
+            const avgHealth = healthyPlants > 0 ? (totalHealth / healthyPlants).toFixed(0) : 100;
+            document.getElementById('gardenHealth').textContent = avgHealth + '%';
+            
+            // Update soil nutrients display
+            updateNutrientDisplay('nitrogen', 'nitrogenBar', gameState.soilNutrients.N);
+            updateNutrientDisplay('phosphorus', 'phosphorusBar', gameState.soilNutrients.P);
+            updateNutrientDisplay('potassium', 'potassiumBar', gameState.soilNutrients.K);
+            
+            // Update environmental factors
+            const lightIntensity = 100 - gameState.shadeLevel;
+            document.getElementById('lightIntensity').textContent = 
+                lightIntensity > 70 ? 'High' : lightIntensity > 40 ? 'Medium' : 'Low';
+            
+            document.getElementById('humidity').textContent = (60 + Math.random() * 20).toFixed(0) + '%';
+            document.getElementById('windSpeed').textContent = (8 + Math.random() * 8).toFixed(0) + ' km/h';
+            
+            document.getElementById('pollinatorActivity').textContent = 
+                gameState.pollinators ? 'High' : plantCount > 10 ? 'Medium' : 'Low';
+            
+            document.getElementById('pestPressure').textContent = 
+                gameState.pestControlActive ? 'None' : plantCount > 15 ? 'High' : 'Low';
+        }
+
+        // Update nutrient display
+        function updateNutrientDisplay(elementId, barId, value) {
+            const level = value > 70 ? 'High' : value > 40 ? 'Medium' : 'Low';
+            document.getElementById(elementId).textContent = level;
+            document.getElementById(barId).style.width = value + '%';
+        }
+
+        // Weather cycle
+        function startWeatherCycle() {
+            setInterval(() => {
+                const weather = weatherPatterns[Math.floor(Math.random() * weatherPatterns.length)];
+                gameState.weather = weather;
+                
+                document.getElementById('weatherIcon').textContent = weather.icon;
+                document.getElementById('weatherText').textContent = weather.text;
+                document.getElementById('temperature').textContent = weather.temp + '°C';
+                
+                updateDisplay();
+            }, 15000); // Change weather every 15 seconds
+        }
+
+        // Growth simulation
+        function startGrowthSimulation() {
+            setInterval(() => {
+                Object.keys(gameState.plants).forEach(index => {
+                    const plant = gameState.plants[index];
+                    plant.age++;
+                    
+                    // Simulate growth based on conditions
+                    const plantInfo = plantData[plant.type];
+                    let growthRate = 1;
+                    
+                    // Environmental factors affect growth
+                    const phOptimal = (plantInfo.optimalPH[0] + plantInfo.optimalPH[1]) / 2;
+                    const phFactor = 1 - Math.abs(gameState.phLevel - phOptimal) * 0.2;
+                    
+                    const waterFactor = 1 - Math.abs(gameState.waterFlow - plantInfo.waterNeeds) * 0.01;
+                    const lightLevel = 100 - gameState.shadeLevel;
+                    const lightFactor = 1 - Math.abs(lightLevel - plantInfo.lightNeeds) * 0.005;
+                    
+                    growthRate *= Math.max(0.1, phFactor * waterFactor * lightFactor);
+                    
+                    plant.growth = Math.min(100, plant.growth + growthRate);
+                    
+                    // Update visual representation
+                    const cell = document.querySelector(`[data-index="${index}"]`);
+                    if (cell) {
+                        const plantElement = cell.querySelector('.plant');
+                        if (plantElement) {
+                            const scale = 0.5 + (plant.growth / 100) * 0.5;
+                            plantElement.style.transform = `scale(${scale})`;
+                            
+                            // Change appearance as plant matures
+                            if (plant.growth > 80) {
+                                plantElement.style.filter = 'brightness(1.2)';
+                            }
+                        }
+                    }
+                });
+                
+                // Consume nutrients over time
+                gameState.soilNutrients.N = Math.max(0, gameState.soilNutrients.N - 0.5);
+                gameState.soilNutrients.P = Math.max(0, gameState.soilNutrients.P - 0.3);
+                gameState.soilNutrients.K = Math.max(0, gameState.soilNutrients.K - 0.4);
+                
+                updateDisplay();
+            }, 2000); // Update every 2 seconds
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            document.getElementById('notifications').appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Start the game
+        initGame();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98fa08f6374b4b2d',t:'MTc2MDY0MzcwMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
